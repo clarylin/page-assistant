@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 側欄測試頁面</title>
+
+    <style>
+      :root {
+        --page-bg: #f9fafb;
+        --card-bg: #ffffff;
+        --text-main: #111827;
+        --text-sub: #4b5563;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: var(--page-bg);
+        color: var(--text-main);
+      }
+
+      /* 外層：負責置中 + 留空間給右側欄 */
+      .page-wrapper {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        /* 內距會隨螢幕大小調整 */
+        padding: clamp(16px, 4vw, 40px);
+      }
+
+      /* 主要內容卡片 */
+      .content {
+        width: 100%;
+        max-width: 960px;
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: clamp(16px, 3vw, 32px);
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      }
+
+      h1 {
+        margin: 0 0 16px;
+        font-size: clamp(24px, 3vw, 32px);
+      }
+
+      p {
+        margin: 0 0 12px;
+        font-size: 16px;
+        line-height: 1.7;
+        color: var(--text-sub);
+      }
+
+      p + p {
+        margin-top: 4px;
+      }
+
+      /* 手機優化：字再稍微小一點，行距拉長 */
+      @media (max-width: 640px) {
+        .content {
+          border-radius: 0; /* 小螢幕可以直接貼滿，上面 padding 已經處理 */
+          box-shadow: none;
+        }
+
+        p {
+          font-size: 15px;
+          line-height: 1.8;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-wrapper">
+      <div class="content">
+        <h1>這是一個測試頁面</h1>
+        <p>
+          這裡可以放你任何想要的文字內容，模擬 GitHub、教學網站、論文頁面等等。
+          程式會自動掃描整個 body 裡的文字作為 AI 參考。
+        </p>
+        <p>
+          例如：排灣族文化、VR360 教學、虛擬無人機、植物辨識等等說明文字，都會被一起讀進去。
+        </p>
+      </div>
+    </div>
+
+    <!-- 這行是關鍵：載入剛剛編譯出來的 widget.js -->
+    <script src="./dist/widget.js"></script>
+  </body>
+</html>
