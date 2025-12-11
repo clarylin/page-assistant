@@ -22,6 +22,7 @@ declare class PageAssistant {
     private addMessage;
     private setSending;
     private handleSummarize;
+    private handleCodingAssist;
     private handleTranslate;
     private handleOutline;
     private handleQuiz;

@@ -49,23 +49,14 @@ function injectStyles() {
       right: 16px;
       bottom: 16px;
       z-index: 2147483647;
-      width: 48px;
-      height: 48px;
       border-radius: 999px;
+      padding: 10px 16px;
       border: none;
       cursor: pointer;
-      font-size: 22px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
       background: #7c3aed;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      opacity: 0;
-      transform: translateY(16px) scale(0.9);
-      animation: ts-assistant-fade-up 0.3s ease-out forwards;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      color: white;
     }
 
     #ts-assistant-toggle-btn:hover {
@@ -99,16 +90,19 @@ function injectStyles() {
       flex-direction: column;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       min-width: 260px;
+      transition: transform 0.25s ease;
+
+      /* ⭐ 一開始藏在右邊，不能點到 */
       transform: translateX(100%);
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.25s ease, opacity 0.25s ease;
     }
 
     /* 左邊內容往左縮（寬度剩大約 4/5），側欄滑入 */
     body.ts-assistant-open {
-      margin-right: min(20vw, 420px);
-      transition: margin-right 0.25s ease;
+      padding-right: min(20vw, 420px);  /* 留出跟側欄一樣寬的空間 */
+      box-sizing: border-box;
+      transition: padding-right 0.25s ease;
     }
     body.ts-assistant-open #ts-assistant-sidebar {
       transform: translateX(0);
@@ -182,20 +176,22 @@ function injectStyles() {
 
     /* SUMMARIZE 主按鈕 */
     #ts-assistant-summarize-btn {
-      padding: 4px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid rgba(124,58,237,0.3);
       background: rgba(124,58,237,0.06);
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
     #ts-assistant-summarize-btn:hover {
       background: rgba(124,58,237,0.12);
+      transform: scale(1.05);
     }
 
-    /* 1 / 2 / 3 / 4 工具按鈕：跟 SUMMARIZE 同風格 */
+    /*跟 SUMMARIZE 同風格 */
     .ts-assistant-tool-btn {
       padding: 4px 10px;
       border-radius: 999px;
@@ -203,13 +199,13 @@ function injectStyles() {
       background: rgba(124,58,237,0.06);
       font-size: 12px;
       cursor: pointer;
-      min-width: 40px;
-      text-align: center;
-      color: #4b4b4b;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
     .ts-assistant-tool-btn:hover {
       background: rgba(124,58,237,0.12);
+      transform: scale(1.05);
     }
 
     #ts-assistant-textarea {
@@ -245,16 +241,6 @@ function injectStyles() {
       cursor: default;
     }
 
-    /* 小螢幕（<=1024px）：右側改成全螢幕覆蓋，不再擠壓左邊內容 */
-    @media (max-width: 1024px) {
-      #ts-assistant-sidebar {
-        width: 100vw;
-        min-width: 0;
-      }
-      body.ts-assistant-open {
-        margin-right: 0;
-      }
-    }
   `;
     document.head.appendChild(style);
 }
@@ -291,7 +277,7 @@ class PageAssistant {
         header.id = "ts-assistant-header";
         const title = document.createElement("div");
         title.id = "ts-assistant-title";
-        title.textContent = "頁面 AI 助理";
+        title.textContent = "Page AI Agent";
         const closeBtn = document.createElement("button");
         closeBtn.textContent = "✕";
         closeBtn.style.border = "none";
@@ -315,38 +301,16 @@ class PageAssistant {
         summarizeBtn.textContent = "SUMMARIZE";
         summarizeBtn.onclick = () => this.handleSummarize();
         controls.appendChild(summarizeBtn);
-        // 1~4 按鈕：摘要 / 翻譯 / 重點整理 / 生成題目
-        const labels = ["1", "2", "3", "4"];
-        labels.forEach((label, idx) => {
-            const toolBtn = document.createElement("button");
-            toolBtn.className = "ts-assistant-tool-btn";
-            toolBtn.type = "button";
-            toolBtn.textContent = label;
-            if (idx === 0) {
-                // 1：摘要（同 SUMMARIZE）
-                toolBtn.title = "摘要這一頁";
-                toolBtn.onclick = () => this.handleSummarize();
-            }
-            else if (idx === 1) {
-                // 2：翻譯
-                toolBtn.title = "假翻譯：把內容變成英文 / 其他語言";
-                toolBtn.onclick = () => this.handleTranslate();
-            }
-            else if (idx === 2) {
-                // 3：重點整理
-                toolBtn.title = "假重點整理：條列出三到五個重點";
-                toolBtn.onclick = () => this.handleOutline();
-            }
-            else if (idx === 3) {
-                // 4：生成題目
-                toolBtn.title = "假生成題目：出幾題理解題";
-                toolBtn.onclick = () => this.handleQuiz();
-            }
-            controls.appendChild(toolBtn);
-        });
+        // ⭐ Coding 助手按鈕
+        const codingBtn = document.createElement("button");
+        codingBtn.className = "ts-assistant-tool-btn";
+        codingBtn.textContent = "CODE HELPER";
+        codingBtn.title = "Coding Assistant";
+        codingBtn.onclick = () => this.handleCodingAssist();
+        controls.appendChild(codingBtn);
         const textarea = document.createElement("textarea");
         textarea.id = "ts-assistant-textarea";
-        textarea.placeholder = "問這個頁面的任何問題...";
+        textarea.placeholder = "ASK SOME QUESTION...";
         textarea.addEventListener("keydown", (e) => {
             if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -355,7 +319,7 @@ class PageAssistant {
         });
         const sendBtn = document.createElement("button");
         sendBtn.id = "ts-assistant-send-btn";
-        sendBtn.textContent = "送出";
+        sendBtn.textContent = "SUBMMIT";
         sendBtn.onclick = () => this.handleSend();
         inputArea.appendChild(controls);
         inputArea.appendChild(textarea);
@@ -428,10 +392,30 @@ class PageAssistant {
             content: "【本頁自動摘要】\n" + summary,
         });
         const payload = {
+            type: "summary",
             url: currentUrl,
             createdAt,
         };
         console.log("Summary payload (for backend):", payload);
+        // ⭐ 真的送到後端（把 URL 改成你的 API）
+        // fetch("https://your-backend.example.com/summary-log", {
+        //   method: "POST",
+        //   headers: { "Content-Type": "application/json" },
+        //   body: JSON.stringify(payload),
+        // }).catch((err) => {
+        //   console.error("送摘要紀錄到後端失敗：", err);
+        // });
+    }
+    //coding assistant
+    handleCodingAssist() {
+        this.addMessage({
+            role: "assistant",
+            content: "（假 Coding 助手回覆）你可以問我：\n" +
+                "• 如何寫某段 JavaScript / TypeScript？\n" +
+                "• 如何修錯誤？\n" +
+                "• 如何改善你的程式碼？\n\n" +
+                "之後這裡會改成真的模型 API 回覆。",
+        });
     }
     // 2：假翻譯
     handleTranslate() {
